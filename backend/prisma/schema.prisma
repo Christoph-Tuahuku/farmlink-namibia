@@ -1,0 +1,144 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  FARMER
+  VETERINARY
+  MEATCO
+  AGRIBANK
+  NAMLITS
+  AUCTION
+  BUYER
+  TRANSPORTER
+  ADMIN
+}
+
+enum Species {
+  CATTLE
+  GOAT
+  SHEEP
+  HORSE
+  DONKEY
+}
+
+enum PermitStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  fullName  String
+  phone     String?
+  role      Role
+  region    String?
+  createdAt DateTime @default(now())
+  farms     Farm[]
+}
+
+model Farm {
+  id        String      @id @default(uuid())
+  name      String
+  location  String
+  latitude  Float?
+  longitude Float?
+  ownerId   String
+  owner     User        @relation(fields: [ownerId], references: [id])
+  livestock Livestock[]
+}
+
+model Livestock {
+  id          String         @id @default(uuid())
+  earTag      String         @unique
+  species     Species
+  breed       String?
+  sex         String?
+  birthDate   DateTime?
+  weightKg    Float?
+  status      String         @default("ACTIVE")
+  farmId      String
+  farm        Farm           @relation(fields: [farmId], references: [id])
+  health      HealthRecord[]
+  movements   MovementLog[]
+  listings    SaleListing[]
+}
+
+model HealthRecord {
+  id          String    @id @default(uuid())
+  livestockId String
+  livestock   Livestock @relation(fields: [livestockId], references: [id])
+  type        String
+  description String
+  date        DateTime
+  nextDueDate DateTime?
+  vetId       String?
+}
+
+model MovementPermit {
+  id           String       @id @default(uuid())
+  farmerId     String
+  livestockIds String[]
+  fromLocation String
+  toLocation   String
+  reason       String
+  status       PermitStatus @default(PENDING)
+  approvedBy   String?
+  createdAt    DateTime     @default(now())
+}
+
+model MovementLog {
+  id           String    @id @default(uuid())
+  livestockId  String
+  livestock    Livestock @relation(fields: [livestockId], references: [id])
+  fromLocation String
+  toLocation   String
+  movedAt      DateTime  @default(now())
+}
+
+model SaleListing {
+  id          String    @id @default(uuid())
+  livestockId String
+  livestock   Livestock @relation(fields: [livestockId], references: [id])
+  sellerId    String
+  price       Float
+  channel     String
+  status      String    @default("ACTIVE")
+  createdAt   DateTime  @default(now())
+}
+
+model LoanApplication {
+  id        String   @id @default(uuid())
+  farmerId  String
+  amount    Float
+  purpose   String
+  status    String   @default("PENDING")
+  createdAt DateTime @default(now())
+}
+
+model Notification {
+  id        String   @id @default(uuid())
+  userId    String
+  title     String
+  message   String
+  type      String
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model OutbreakEvent {
+  id        String   @id @default(uuid())
+  disease   String
+  region    String
+  severity  String
+  message   String
+  createdAt DateTime @default(now())
+}

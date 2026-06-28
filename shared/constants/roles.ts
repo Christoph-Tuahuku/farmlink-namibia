@@ -1,0 +1,12 @@
+export const ROLES = {
+  FARMER: "FARMER",
+  VETERINARY: "VETERINARY",
+  MEATCO: "MEATCO",
+  AGRIBANK: "AGRIBANK",
+  NAMLITS: "NAMLITS",
+  AUCTION: "AUCTION",
+  BUYER: "BUYER",
+  TRANSPORTER: "TRANSPORTER",
+  ADMIN: "ADMIN",
+} as const;
+export type Role = typeof ROLES[keyof typeof ROLES];
